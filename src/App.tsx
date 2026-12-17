@@ -1,7 +1,8 @@
 import React from 'react';
 import { SatsMealProvider, useSatsMeal } from './context/SatsMealContext';
+import { EntryGatePage } from './components/EntryGatePage';
+import { AuthPage } from './components/AuthPage';
 import { LandingPage } from './components/LandingPage';
-import { DemoLoginPage } from './components/DemoLoginPage';
 import { SponsorPortal } from './components/SponsorPortal';
 import { StudentPortal } from './components/StudentPortal';
 import { VendorPortal } from './components/VendorPortal';
@@ -10,12 +11,16 @@ import { AdminPortal } from './components/AdminPortal';
 const SatsMealRouter: React.FC = () => {
   const { view, session } = useSatsMeal();
 
-  if (view === 'landing') {
-    return <LandingPage />;
+  if (view === 'entry') {
+    return <EntryGatePage />;
   }
 
-  if (view === 'login') {
-    return <DemoLoginPage />;
+  if (view === 'auth') {
+    return <AuthPage />;
+  }
+
+  if (view === 'landing') {
+    return <LandingPage />;
   }
 
   switch (session.role) {
@@ -28,7 +33,7 @@ const SatsMealRouter: React.FC = () => {
     case 'admin':
       return <AdminPortal />;
     default:
-      return <LandingPage />;
+      return <EntryGatePage />;
   }
 };
 

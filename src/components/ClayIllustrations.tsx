@@ -198,3 +198,143 @@ export const ClayWelcomeCharacter: React.FC<{ variant: 'sponsor' | 'student' | '
     </svg>
   );
 };
+
+export const ClayPeekingAuthCharacter: React.FC<{ role: 'sponsor' | 'student' | 'vendor' }> = ({
+  role,
+}) => {
+  const hoodie = {
+    sponsor: { main: '#869F88', dark: '#6E8870', accent: '#E05D22' },
+    student: { main: '#7B9982', dark: '#607F67', accent: '#F2B544' },
+    vendor: { main: '#8E9E82', dark: '#728267', accent: '#E05D22' },
+  }[role];
+
+  return (
+    <svg
+      viewBox="0 0 220 148"
+      fill="none"
+      className="w-48 h-auto mx-auto select-none pointer-events-none"
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id="peekHoodie" x1="40" y1="88" x2="180" y2="146" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor={hoodie.main} />
+          <stop offset="100%" stopColor={hoodie.dark} />
+        </linearGradient>
+        <linearGradient id="peekSkin" x1="80" y1="30" x2="140" y2="105" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#F9D5BA" />
+          <stop offset="100%" stopColor="#ECC0A2" />
+        </linearGradient>
+        <linearGradient id="peekHair" x1="70" y1="8" x2="150" y2="85" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#654634" />
+          <stop offset="100%" stopColor="#432C20" />
+        </linearGradient>
+        <filter id="peekShadow" x="0" y="0" width="220" height="148" filterUnits="userSpaceOnUse">
+          <feDropShadow dx="0" dy="6" stdDeviation="6" floodColor="#2A241D" floodOpacity="0.14" />
+        </filter>
+      </defs>
+
+      <g filter="url(#peekShadow)">
+        {/* Hair top bun */}
+        <circle cx="100" cy="24" r="18" fill="url(#peekHair)" />
+        {/* Hair back */}
+        <ellipse cx="110" cy="52" rx="41" ry="35" fill="url(#peekHair)" />
+
+        {/* Ears */}
+        <circle cx="69" cy="64" r="8" fill="#EBBF9F" />
+        <circle cx="151" cy="64" r="8" fill="#EBBF9F" />
+
+        {/* Face */}
+        <ellipse cx="110" cy="63" rx="35" ry="31" fill="url(#peekSkin)" />
+
+        {/* Soft bangs */}
+        <path
+          d="M74 53C77 35 92 26 110 26C128 26 143 35 146 53C135 42 123 39 110 42C97 39 85 42 74 53Z"
+          fill="url(#peekHair)"
+        />
+        {/* Side wisps */}
+        <path d="M74 55C70 64 73 72 78 75" stroke="#4D3325" strokeWidth="4" strokeLinecap="round" />
+        <path d="M146 55C150 64 147 72 142 75" stroke="#4D3325" strokeWidth="4" strokeLinecap="round" />
+
+        {/* Rosy cheeks */}
+        <ellipse cx="86" cy="70" rx="6.5" ry="4" fill="#F29B82" opacity="0.55" />
+        <ellipse cx="134" cy="70" rx="6.5" ry="4" fill="#F29B82" opacity="0.55" />
+
+        {/* Playful winking eye & bright eye */}
+        <path d="M90 61C93 57 99 57 102 61" stroke="#36241B" strokeWidth="3.2" strokeLinecap="round" />
+        <circle cx="126" cy="60" r="6" fill="#2A1D17" />
+        <circle cx="128" cy="58" r="2.1" fill="#FFFFFF" />
+
+        {/* Big cheerful smile */}
+        <path
+          d="M100 72C102 82 118 82 120 72H100Z"
+          fill="#8E3B36"
+        />
+        <path d="M104 77C107 79 113 79 116 77" stroke="#EF8D84" strokeWidth="3" strokeLinecap="round" />
+
+        {/* Hoodie collar & shoulders resting on form card */}
+        <path
+          d="M42 134C46 108 72 95 110 95C148 95 174 108 178 134H42Z"
+          fill="url(#peekHoodie)"
+        />
+        <path
+          d="M84 96C94 104 126 104 136 96"
+          stroke={hoodie.dark}
+          strokeWidth="4"
+          strokeLinecap="round"
+        />
+
+        {/* Peeking forearms & hands resting on card edge */}
+        <rect x="38" y="122" width="54" height="20" rx="10" fill={hoodie.main} />
+        <rect x="128" y="122" width="54" height="20" rx="10" fill={hoodie.main} />
+        <ellipse cx="94" cy="133" rx="11" ry="8" fill="#F6CEB2" />
+        <ellipse cx="144" cy="126" rx="10" ry="8" fill="#F6CEB2" />
+        {/* Tiny Sats pin on sleeve */}
+        <circle cx="58" cy="131" r="6" fill={hoodie.accent} />
+        <path d="M58.5 127.5L56 131.2H58.2L57.5 134.5L60 130.8H57.8L58.5 127.5Z" fill="#FFF" />
+      </g>
+    </svg>
+  );
+};
+
+export const ClayBotanicalLeft: React.FC = () => (
+  <svg viewBox="0 0 140 210" fill="none" className="w-28 h-auto select-none" aria-hidden="true">
+    <defs>
+      <filter id="potShadow" x="0" y="0" width="140" height="210" filterUnits="userSpaceOnUse">
+        <feDropShadow dx="0" dy="10" stdDeviation="10" floodColor="#2A332B" floodOpacity="0.14" />
+      </filter>
+    </defs>
+    <g filter="url(#potShadow)">
+      <path d="M40 132H100L93 188C92.3 193.5 87.6 198 82 198H58C52.4 198 47.7 193.5 47 188L40 132Z" fill="#89A08B" />
+      <rect x="35" y="124" width="70" height="13" rx="6.5" fill="#9BB19D" />
+      <circle cx="70" cy="162" r="14" fill="#A5BAA7" opacity="0.5" />
+      <path d="M70 124V40" stroke="#6E8770" strokeWidth="4.5" strokeLinecap="round" />
+      <ellipse cx="48" cy="96" rx="18" ry="10" transform="rotate(-28 48 96)" fill="#8CA68E" />
+      <ellipse cx="92" cy="86" rx="18" ry="10" transform="rotate(26 92 86)" fill="#78947B" />
+      <ellipse cx="50" cy="64" rx="16" ry="9" transform="rotate(-22 50 64)" fill="#9BB49D" />
+      <ellipse cx="90" cy="54" rx="15" ry="9" transform="rotate(24 90 54)" fill="#86A188" />
+      <ellipse cx="70" cy="30" rx="12" ry="18" fill="#9CB59E" />
+    </g>
+  </svg>
+);
+
+export const ClayBowlRight: React.FC = () => (
+  <svg viewBox="0 0 150 130" fill="none" className="w-32 h-auto select-none" aria-hidden="true">
+    <defs>
+      <filter id="bowlRightShadow" x="0" y="0" width="150" height="130" filterUnits="userSpaceOnUse">
+        <feDropShadow dx="0" dy="10" stdDeviation="10" floodColor="#2A332B" floodOpacity="0.14" />
+      </filter>
+    </defs>
+    <g filter="url(#bowlRightShadow)">
+      <circle cx="98" cy="34" r="20" fill="#F6C456" />
+      <path d="M100 22L91 36H98L95 46L105 32H98L100 22Z" fill="#FFFDF4" />
+      <ellipse cx="74" cy="64" rx="44" ry="15" fill="#FBF2DD" />
+      <circle cx="58" cy="60" r="9" fill="#84A486" />
+      <circle cx="84" cy="59" r="10" fill="#EA7B47" />
+      <path
+        d="M28 66C28 63.8 29.8 62 32 62H116C118.2 62 120 63.8 120 66C120 91.4 99.4 112 74 112C48.6 112 28 91.4 28 66Z"
+        fill="#89A08B"
+      />
+      <rect x="54" y="109" width="40" height="7" rx="3.5" fill="#6D8570" />
+    </g>
+  </svg>
+);

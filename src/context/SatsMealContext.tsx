@@ -7,16 +7,26 @@ import {
   MealVoucher,
   PlatformSettings,
   SatsMealState,
+  SponsorProfile,
   Sponsorship,
+  StudentProfile,
   UserRole,
+  VendorProfile,
   VoucherVerificationResult,
 } from '../types/satsmeal';
 import { calculateBtcAndSats, createInitialDemoState } from '../data/initialDemoData';
 
-const STORAGE_KEY = 'satsmeal_demo_state_v1';
-const SESSION_KEY = 'satsmeal_demo_session_v1';
+const STORAGE_KEY = 'satsmeal_demo_state_v2';
+const SESSION_KEY = 'satsmeal_demo_session_v2';
 
-export type AppView = 'landing' | 'login' | 'portal';
+export type AppView = 'entry' | 'auth' | 'landing' | 'portal';
+export type PublicUserRole = 'sponsor' | 'student' | 'vendor';
+export type AuthMode = 'login' | 'signup';
+
+interface AuthIntent {
+  role: PublicUserRole;
+  mode: AuthMode;
+}
 
 interface CreateSponsorshipInput {
   sponsorId: string;
@@ -30,11 +40,38 @@ interface SatsMealContextValue {
   state: SatsMealState;
   view: AppView;
   session: ActiveSession;
+  authIntent: AuthIntent;
   setView: (view: AppView) => void;
   loginAsRole: (role: UserRole, userId?: string) => void;
   switchSessionUser: (role: UserRole, userId: string) => void;
+  openEntry: () => void;
   openLanding: () => void;
+  openAuth: (role?: PublicUserRole, mode?: AuthMode) => void;
   openLogin: (preselectRole?: UserRole) => void;
+  loginWithDemoCredentials: (
+    role: PublicUserRole,
+    identifier: string
+  ) => { ok: true } | { ok: false; error: string };
+  signupSponsor: (input: {
+    name: string;
+    organization: string;
+    location: string;
+    email: string;
+  }) => SponsorProfile;
+  signupStudent: (input: {
+    fullName: string;
+    university: string;
+    department: string;
+    matricNumber: string;
+    email: string;
+  }) => StudentProfile;
+  signupVendor: (input: {
+    businessName: string;
+    ownerName: string;
+    campusLocation: string;
+    cuisineType: string;
+    email: string;
+  }) => VendorProfile;
   preselectedLoginRole: UserRole;
   // Computed aggregates
   totalMealsSponsored: number;
@@ -94,15 +131,20 @@ function loadSessionFromStorage(): { view: AppView; session: ActiveSession } {
   try {
     const raw = localStorage.getItem(SESSION_KEY);
     if (!raw) {
-      return { view: 'landing', session: { role: 'sponsor', userId: 'sp-1' } };
+      return { view: 'entry', session: { role: 'sponsor', userId: 'sp-1' } };
     }
-    const parsed = JSON.parse(raw) as { view?: AppView; session?: ActiveSession };
+    const parsed = JSON.parse(raw) as { view?: string; session?: ActiveSession };
+    const validViews: AppView[] = ['entry', 'auth', 'landing', 'portal'];
+    const resolvedView: AppView =
+      parsed.view && validViews.includes(parsed.view as AppView)
+        ? (parsed.view as AppView)
+        : 'entry';
     return {
-      view: parsed.view ?? 'landing',
+      view: resolvedView,
       session: parsed.session ?? { role: 'sponsor', userId: 'sp-1' },
     };
   } catch {
-    return { view: 'landing', session: { role: 'sponsor', userId: 'sp-1' } };
+    return { view: 'entry', session: { role: 'sponsor', userId: 'sp-1' } };
   }
 }
 
@@ -140,6 +182,10 @@ export const SatsMealProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [view, setView] = useState<AppView>(initialSessionInfo.view);
   const [session, setSession] = useState<ActiveSession>(initialSessionInfo.session);
   const [preselectedLoginRole, setPreselectedLoginRole] = useState<UserRole>('sponsor');
+  const [authIntent, setAuthIntent] = useState<AuthIntent>({
+    role: 'sponsor',
+    mode: 'login',
+  });
 
   useEffect(() => {
     try {
@@ -196,15 +242,198 @@ export const SatsMealProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setView('portal');
   };
 
+  const openEntry = () => {
+    setView('entry');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const openLanding = () => {
     setView('landing');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const openLogin = (preselectRole: UserRole = 'sponsor') => {
-    setPreselectedLoginRole(preselectRole);
-    setView('login');
+  const openAuth = (role: PublicUserRole = 'sponsor', mode: AuthMode = 'login') => {
+    setAuthIntent({ role, mode });
+    setPreselectedLoginRole(role);
+    setView('auth');
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const openLogin = (preselectRole: UserRole = 'sponsor') => {
+    const publicRole: PublicUserRole =
+      preselectRole === 'admin' ? 'sponsor' : preselectRole;
+    openAuth(publicRole, 'login');
+  };
+
+  const loginWithDemoCredentials = (
+    role: PublicUserRole,
+    identifier: string
+  ): { ok: true } | { ok: false; error: string } => {
+    const clean = identifier.trim().toLowerCase();
+    if (!clean) {
+      return { ok: false, error: 'Please enter your demo email or username.' };
+    }
+
+    if (role === 'sponsor') {
+      const matched =
+        state.sponsors.find(
+          (s) =>
+            s.email.toLowerCase() === clean ||
+            s.name.toLowerCase().includes(clean)
+        ) ?? state.sponsors[0];
+      loginAsRole('sponsor', matched.id);
+      return { ok: true };
+    }
+
+    if (role === 'student') {
+      const matched =
+        state.students.find(
+          (s) =>
+            s.email.toLowerCase() === clean ||
+            s.fullName.toLowerCase().includes(clean) ||
+            s.matricNumber.toLowerCase() === clean
+        ) ?? state.students.find((s) => s.status === 'approved') ?? state.students[0];
+      loginAsRole('student', matched.id);
+      return { ok: true };
+    }
+
+    const matched =
+      state.vendors.find(
+        (v) =>
+          v.email.toLowerCase() === clean ||
+          v.businessName.toLowerCase().includes(clean) ||
+          v.ownerName.toLowerCase().includes(clean)
+      ) ?? state.vendors.find((v) => v.status === 'approved') ?? state.vendors[0];
+    loginAsRole('vendor', matched.id);
+    return { ok: true };
+  };
+
+  const signupSponsor = (input: {
+    name: string;
+    organization: string;
+    location: string;
+    email: string;
+  }): SponsorProfile => {
+    const nowIso = new Date().toISOString();
+    const tones: SponsorProfile['avatarTone'][] = ['peach', 'sage', 'butter', 'sky'];
+    const newSponsor: SponsorProfile = {
+      id: `sp-${Date.now()}`,
+      name: input.name.trim(),
+      organization: input.organization.trim() || 'Independent Sponsor',
+      location: input.location.trim() || 'Global',
+      email: input.email.trim(),
+      avatarTone: tones[state.sponsors.length % tones.length],
+      joinedAt: nowIso,
+    };
+
+    setState((prev) => ({
+      ...prev,
+      sponsors: [newSponsor, ...prev.sponsors],
+      activities: [
+        {
+          id: `act-${Date.now()}`,
+          type: 'approval',
+          title: `New sponsor joined: ${newSponsor.name}`,
+          detail: `${newSponsor.organization} (${newSponsor.location}) created a demo sponsor account.`,
+          timestamp: nowIso,
+          actorRole: 'sponsor',
+        },
+        ...prev.activities,
+      ],
+    }));
+
+    setSession({ role: 'sponsor', userId: newSponsor.id });
+    setView('portal');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return newSponsor;
+  };
+
+  const signupStudent = (input: {
+    fullName: string;
+    university: string;
+    department: string;
+    matricNumber: string;
+    email: string;
+  }): StudentProfile => {
+    const nowIso = new Date().toISOString();
+    const aliasNum = Math.floor(500 + Math.random() * 499);
+    const tones: StudentProfile['avatarTone'][] = ['sage', 'sky', 'peach', 'butter'];
+    const newStudent: StudentProfile = {
+      id: `st-${Date.now()}`,
+      fullName: input.fullName.trim(),
+      anonymousAlias: `Scholar #ABU-${aliasNum}`,
+      email: input.email.trim(),
+      university: input.university.trim() || 'Ahmadu Bello University Zaria (ABU)',
+      department: input.department.trim() || 'Undergraduate Studies',
+      matricNumber: input.matricNumber.trim() || `240${aliasNum}01`,
+      status: 'pending',
+      appliedAt: nowIso,
+      avatarTone: tones[state.students.length % tones.length],
+    };
+
+    setState((prev) => ({
+      ...prev,
+      students: [newStudent, ...prev.students],
+      activities: [
+        {
+          id: `act-${Date.now()}`,
+          type: 'approval',
+          title: `New student application: ${newStudent.fullName}`,
+          detail: `${newStudent.anonymousAlias} (${newStudent.department}) registered and awaits Admin approval.`,
+          timestamp: nowIso,
+          actorRole: 'student',
+        },
+        ...prev.activities,
+      ],
+    }));
+
+    setSession({ role: 'student', userId: newStudent.id });
+    setView('portal');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return newStudent;
+  };
+
+  const signupVendor = (input: {
+    businessName: string;
+    ownerName: string;
+    campusLocation: string;
+    cuisineType: string;
+    email: string;
+  }): VendorProfile => {
+    const nowIso = new Date().toISOString();
+    const tones: VendorProfile['avatarTone'][] = ['butter', 'peach', 'sage', 'sky'];
+    const newVendor: VendorProfile = {
+      id: `vn-${Date.now()}`,
+      businessName: input.businessName.trim(),
+      ownerName: input.ownerName.trim() || input.businessName.trim(),
+      campusLocation: input.campusLocation.trim() || 'Main Campus Food Court',
+      cuisineType: input.cuisineType.trim() || 'Hot Campus Meals',
+      email: input.email.trim(),
+      status: 'pending',
+      appliedAt: nowIso,
+      avatarTone: tones[state.vendors.length % tones.length],
+    };
+
+    setState((prev) => ({
+      ...prev,
+      vendors: [newVendor, ...prev.vendors],
+      activities: [
+        {
+          id: `act-${Date.now()}`,
+          type: 'approval',
+          title: `New vendor application: ${newVendor.businessName}`,
+          detail: `${newVendor.campusLocation} registered and awaits Admin approval.`,
+          timestamp: nowIso,
+          actorRole: 'vendor',
+        },
+        ...prev.activities,
+      ],
+    }));
+
+    setSession({ role: 'vendor', userId: newVendor.id });
+    setView('portal');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return newVendor;
   };
 
   const totals = useMemo(() => {
@@ -576,11 +805,18 @@ export const SatsMealProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         state,
         view,
         session,
+        authIntent,
         setView,
         loginAsRole,
         switchSessionUser,
+        openEntry,
         openLanding,
+        openAuth,
         openLogin,
+        loginWithDemoCredentials,
+        signupSponsor,
+        signupStudent,
+        signupVendor,
         preselectedLoginRole,
         ...totals,
         createSponsorship,

@@ -24,7 +24,7 @@ export const LandingPage: React.FC = () => {
     totalMealsRemaining,
     totalSponsorshipValueNgn,
     loginAsRole,
-    openLogin,
+    openEntry,
   } = useSatsMeal();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -78,10 +78,10 @@ export const LandingPage: React.FC = () => {
           <div className="flex items-center gap-3 shrink-0">
             <button
               type="button"
-              onClick={() => openLogin('sponsor')}
+              onClick={openEntry}
               className="clay-btn-primary px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer"
             >
-              Open Demo
+              Get Started
             </button>
             <button
               type="button"
@@ -302,10 +302,10 @@ export const LandingPage: React.FC = () => {
               </div>
               <button
                 type="button"
-                onClick={() => openLogin('sponsor')}
+                onClick={openEntry}
                 className="clay-btn-secondary px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0 self-start md:self-auto cursor-pointer"
               >
-                Choose Demo Account
+                Login or Sign Up
               </button>
             </div>
 
@@ -544,10 +544,10 @@ export const LandingPage: React.FC = () => {
               </button>
               <button
                 type="button"
-                onClick={() => openLogin('admin')}
+                onClick={openEntry}
                 className="clay-btn-secondary px-5 py-3.5 rounded-2xl text-sm font-semibold whitespace-nowrap cursor-pointer"
               >
-                Explore All Portals
+                Login / Sign Up
               </button>
             </div>
           </div>

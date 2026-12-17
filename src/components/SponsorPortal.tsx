@@ -493,7 +493,7 @@ export const SponsorPortal: React.FC = () => {
                 id="sponsor-note"
                 type="text"
                 maxLength={120}
-                placeholder="e.g. Wishing UNILAG students strength during finals!"
+                placeholder="e.g. Wishing ABU Zaria students strength during finals!"
                 value={sponsorshipNote}
                 onChange={(e) => setSponsorshipNote(e.target.value)}
                 className="clay-input w-full rounded-2xl px-4 py-3 text-sm text-[#1f2622]"

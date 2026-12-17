@@ -107,7 +107,7 @@ export const AdminPortal: React.FC = () => {
     const parsedRate = Math.max(1_000_000, parseInt(btcRate, 10) || 148_500_000);
     const parsedExpiry = Math.max(1, parseInt(expiryHours, 10) || 24);
     updatePlatformSettings({
-      campusName: campusName.trim() || 'University of Lagos (Demo Campus)',
+      campusName: campusName.trim() || 'Ahmadu Bello University Zaria (ABU)',
       mealUnitPriceNgn: parsedPrice,
       btcNgnRate: parsedRate,
       voucherExpiryHours: parsedExpiry,

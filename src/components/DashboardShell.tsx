@@ -41,7 +41,7 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
     loginAsRole,
     switchSessionUser,
     openLanding,
-    openLogin,
+    openEntry,
     resetDemoData,
   } = useSatsMeal();
 
@@ -255,11 +255,11 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
           </button>
           <button
             type="button"
-            onClick={() => openLogin(session.role)}
+            onClick={openEntry}
             className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-white/70 text-[#2E3A33] hover:bg-white text-xs font-semibold transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            <span>All Demo Accounts</span>
+            <span>Switch / Sign Out</span>
           </button>
         </div>
       </div>
@@ -325,12 +325,12 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
           </header>
 
           {/* Clear Demo Environment Notice */}
-          <div className="px-4 sm:px-8 py-2 bg-[#fbf0d6]/70 border-b border-[#1f2622]/6 flex flex-wrap items-center justify-between gap-2 text-xs text-[#6E4D0E]">
-            <span className="font-medium">
-              DEMO ENVIRONMENT · Simulated Lightning invoices & local browser storage — no real
+          <div className="mx-4 mt-3 sm:mx-0 sm:mt-0 px-4 py-3 sm:px-8 sm:py-2 rounded-2xl sm:rounded-none bg-gradient-to-r from-[#fae5be] via-[#fbead0] to-[#fbe0cc] sm:bg-none sm:bg-[#fbf0d6]/70 border border-[#D9911E]/25 sm:border-0 sm:border-b sm:border-[#1f2622]/6 shadow-[0_8px_18px_-8px_rgba(168,112,24,0.22),inset_0_1px_0_rgba(255,255,255,0.85)] sm:shadow-none flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[#5E410B]">
+            <span className="font-medium leading-relaxed">
+              DEMO ENVIRONMENT · Simulated Lightning invoices &amp; local browser storage — no real
               Bitcoin transactions occur.
             </span>
-            <span className="font-mono-tabular">
+            <span className="font-mono-tabular font-semibold text-[#7A4312] sm:text-[#6E4D0E] self-start sm:self-auto bg-white/65 sm:bg-transparent px-2.5 py-1 sm:p-0 rounded-lg sm:rounded-none">
               1 Meal = ₦{state.settings.mealUnitPriceNgn.toLocaleString()}
             </span>
           </div>
