@@ -1,0 +1,6 @@
+{
+  "name": "SatsMeal",
+  "description": "SatsMeal — Fighting Student Hunger with Bitcoin. Interactive meal sponsorship demo connecting sponsors, university students, and campus food vendors.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
